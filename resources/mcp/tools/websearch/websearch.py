@@ -6,7 +6,7 @@ from config import get_key
 def get_client() -> TavilyClient:
     api_key = get_key("TAVILY_API_KEY")
     if not api_key:
-        raise BadRequestError("TAVILY_API_KEY is not configured.")
+        raise BadRequestError("TAVILY_API_KEY missing")
     return TavilyClient(api_key)
 
 

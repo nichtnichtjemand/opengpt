@@ -78,7 +78,7 @@ def get_groq_client() -> AsyncGroq:
     global groq_client
     api_key = get_key("GROQ_API_KEY")
     if not api_key:
-        raise ValueError("GROQ_API_KEY is not configured.")
+        raise ValueError("GROQ_API_KEY missing")
     if groq_client is None:
         groq_client = AsyncGroq(api_key=api_key, timeout=30.0)
     return groq_client
@@ -88,7 +88,7 @@ def get_google_client():
     global google_client
     api_key = get_key("GOOGLE_API_KEY")
     if not api_key:
-        raise ValueError("GOOGLE_API_KEY is not configured.")
+        raise ValueError("GOOGLE_API_KEY missing")
     if google_client is None:
         google_client = genai.Client(
             api_key=api_key,
