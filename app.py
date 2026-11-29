@@ -416,7 +416,7 @@ async def main(page: ft.Page, mcp):
         padding=ft.Padding.only(left=8, right=4),
         content=ft.Dropdown(
             value="google",
-            width=180,
+            width=260,
             menu_width=200,
             bgcolor="#F5EDE3",
             elevation=4,
@@ -557,6 +557,9 @@ async def main(page: ft.Page, mcp):
         chat_history.controls.clear()
         status_text.value = ""
         input_text.value = ""
+
+        if not model_dropdown in main_column.content.controls:
+            main_column.content.controls.insert(-1, model_dropdown)
 
         refresh_chat_list()
         page.update()
