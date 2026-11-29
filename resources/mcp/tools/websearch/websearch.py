@@ -19,7 +19,7 @@ def get_search(query, timerange):
             include_published_date=True,
             include_favicon=False,
             include_usage=False,
-            max_results=4,
+            max_results=6,
             time_range=timerange,
         )
         return response

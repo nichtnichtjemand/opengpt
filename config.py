@@ -1,12 +1,12 @@
 import os
 from pathlib import Path
 
-from dotenv import load_dotenv
+from dotenv import load_dotenv, set_key
+from platformdirs import user_config_dir
 
 
 def get_config_dir() -> Path:
-    base = Path(os.getenv("XDG_CONFIG_HOME", Path.home() / ".config"))
-    return base / "opengpt"
+    return Path(user_config_dir("opengpt", appauthor=False))
 
 
 def get_env_path() -> Path:
@@ -14,16 +14,9 @@ def get_env_path() -> Path:
 
 
 def load_keys() -> None:
-    local_env = Path(__file__).resolve().parent / ".env"
-    if not local_env.is_file():
-        local_env = Path.cwd() / ".env"
-
-    if local_env.is_file():
-        load_dotenv(local_env, override=True)
-
     env_path = get_env_path()
     if env_path.is_file():
-        load_dotenv(env_path, override=False)
+        load_dotenv(env_path, override=True)
 
 
 def get_key(name: str) -> str:
@@ -33,24 +26,11 @@ def get_key(name: str) -> str:
 
 def save_key(name: str, value: str) -> None:
     value = value.strip()
-    if not value:
-        raise ValueError("Key cannot be empty.")
-
     config_dir = get_config_dir()
     config_dir.mkdir(parents=True, exist_ok=True)
     env_path = get_env_path()
 
-    values: dict[str, str] = {}
-    if env_path.is_file():
-        for line in env_path.read_text(encoding="utf-8").splitlines():
-            if "=" in line and not line.lstrip().startswith("#"):
-                key, existing = line.split("=", 1)
-                values[key.strip()] = existing.strip()
-
-    values[name] = value
-    env_path.write_text(
-        "".join(f"{key}={item}\n" for key, item in values.items()),
-        encoding="utf-8",
-    )
+    env_path.touch(mode=0o600, exist_ok=True)
+    set_key(str(env_path), name, value)
     os.chmod(env_path, 0o600)
     os.environ[name] = value
