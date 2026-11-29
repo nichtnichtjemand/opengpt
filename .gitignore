@@ -8,7 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+# Environment variables
 .env
+.env.bak
 
 # Resources
 resources/mcp/tools/memory/memory.mstorage
