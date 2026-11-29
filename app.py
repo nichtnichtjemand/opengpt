@@ -84,6 +84,12 @@ async def main(page: ft.Page, mcp):
 
         status_text.value = ""
         input_text.value = ""
+
+        try:
+            main_column.content.controls.remove(model_dropdown)
+        except ValueError:
+            pass
+
         page.update()
 
     ai_markdown_style = ft.MarkdownStyleSheet(
