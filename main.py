@@ -7,6 +7,8 @@ import sys
 from pathlib import Path
 
 import app
+import config
+import setup
 
 logger = logging.getLogger("opengpt")
 logger.setLevel(logging.DEBUG)
@@ -21,6 +23,8 @@ console_handler.setFormatter(formatter)
 logger.addHandler(console_handler)
 
 logger.debug("Starting OpenGPT...")
+
+setup_completed = config.get_key("SETUP_COMPLETE")
 
 
 def run_mcp_server():
@@ -57,7 +61,10 @@ def run_mcp_server():
 
 
 async def main():
-    await app.run()
+    if setup_completed == "True":
+        await app.run()
+    else:
+        await setup.main()
 
 
 if __name__ == "__main__":

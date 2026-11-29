@@ -593,6 +593,7 @@ async def run():
         await mcp.connect()
 
         async def app_main(page: ft.Page):
+
             await main(page, mcp)
 
         await ft.run_async(
