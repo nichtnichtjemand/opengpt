@@ -339,6 +339,14 @@ async def main(page: ft.Page, mcp):
             width=400,
         )
 
+        tavily_key_field = ft.TextField(
+            label="Tavily API Key",
+            password=True,
+            can_reveal_password=True,
+            value=get_key("TAVILY_API_KEY") or "",
+            width=400,
+        )
+
         language_field = ft.TextField(
             label="Language", value=get_key("LANGUAGE_KEY") or "", width=400
         )
@@ -348,6 +356,7 @@ async def main(page: ft.Page, mcp):
                 save_key("GROQ_API_KEY", groq_key_field.value or "")
                 save_key("GOOGLE_API_KEY", google_key_field.value or "")
                 save_key("LANGUAGE_KEY", language_field.value or "")
+                save_key("TAVILY_API_KEY", tavily_key_field.value or "")
 
                 aiapi.reset_api_clients()
 
@@ -366,6 +375,7 @@ async def main(page: ft.Page, mcp):
                     ft.Text("API Keys", weight=ft.FontWeight.BOLD),
                     groq_key_field,
                     google_key_field,
+                    tavily_key_field,
                     language_field,
                 ],
                 tight=True,
