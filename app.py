@@ -38,6 +38,13 @@ async def main(page: ft.Page, mcp):
             title_large=default_text_style,
             label_large=default_text_style,
         ),
+        dropdown_theme=ft.DropdownTheme(
+            menu_style=ft.MenuStyle(
+                bgcolor="#F5EDE3",
+                elevation=4,
+                shape=ft.RoundedRectangleBorder(radius=18),
+            )
+        ),
     )
 
     page.theme = custom_theme
@@ -241,6 +248,10 @@ async def main(page: ft.Page, mcp):
         if not can_submit:
             return
         can_submit = False
+        try:
+            main_column.content.controls.remove(model_dropdown)
+        except ValueError:
+            pass
 
         input_text.value = ""
         send_button.disabled = True
@@ -396,6 +407,46 @@ async def main(page: ft.Page, mcp):
 
         page.show_dialog(settings_dialog)
 
+    def change_model(e):
+        new_conversation()
+
+    model_dropdown = ft.Container(
+        bgcolor="#E8D8C8",
+        border_radius=20,
+        padding=ft.Padding.only(left=8, right=4),
+        content=ft.Dropdown(
+            value="google",
+            width=180,
+            menu_width=200,
+            bgcolor="#F5EDE3",
+            elevation=4,
+            border=ft.InputBorder.NONE,
+            filled=False,
+            dense=True,
+            content_padding=ft.Padding.symmetric(horizontal=8, vertical=8),
+            text_style=ft.TextStyle(
+                size=14,
+                weight=ft.FontWeight.W_600,
+                color="#3E3228",
+            ),
+            leading_icon=ft.Icon(ft.Icons.AUTO_AWESOME, size=18, color="#6B5B4E"),
+            trailing_icon=ft.Icon(
+                ft.Icons.KEYBOARD_ARROW_DOWN, size=20, color="#3E3228"
+            ),
+            options=[
+                ft.DropdownOption(
+                    key="google",
+                    text="Gemini 3.5 Flash Lite",
+                ),
+                ft.DropdownOption(
+                    key="groq",
+                    text="gpt-oss-120b",
+                ),
+            ],
+            on_select=change_model,
+        ),
+    )
+
     input_text = ft.TextField(
         hint_text="Message to OpenGPT...",
         hint_style=ft.TextStyle(
@@ -442,6 +493,7 @@ async def main(page: ft.Page, mcp):
             controls=[
                 chat_history,
                 ft.Container(content=status_text, padding=ft.Padding.only(left=12)),
+                model_dropdown,
                 input_bar,
             ],
             spacing=8,
@@ -486,10 +538,20 @@ async def main(page: ft.Page, mcp):
     def new_conversation():
         nonlocal conversation
 
+        provider = model_dropdown.content.value
+
+        if provider == "google":
+            model = "gemini-3.5-flash-lite"
+        elif provider == "groq":
+            model = "openai/gpt-oss-120b"
+        else:
+            create_message_bubble("Unknown Provider set", "ai")
+            return
+
         conversation = aiapi.Conversation(
             mcp=mcp,
-            provider="google",
-            model="gemini-3.5-flash-lite",
+            provider=provider,
+            model=model,
         )
 
         chat_history.controls.clear()
