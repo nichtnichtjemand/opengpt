@@ -176,4 +176,4 @@ async def setup(page: ft.Page):
 
 
 async def main():
-    await ft.run(setup)
+    await ft.run_async(setup)
